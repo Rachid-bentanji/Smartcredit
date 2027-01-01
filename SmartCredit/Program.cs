@@ -114,6 +114,25 @@ app.MapControllerRoute(
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+    await dbContext.Database.ExecuteSqlRawAsync("""
+        IF OBJECT_ID(N'[dbo].[__EFMigrationsHistory]', N'U') IS NOT NULL
+           AND OBJECT_ID(N'[dbo].[ApplicationUser]', N'U') IS NOT NULL
+           AND OBJECT_ID(N'[dbo].[AuditLog]', N'U') IS NOT NULL
+           AND OBJECT_ID(N'[dbo].[LoanApplication]', N'U') IS NOT NULL
+           AND OBJECT_ID(N'[dbo].[AspNetRoles]', N'U') IS NOT NULL
+           AND NOT EXISTS
+           (
+               SELECT 1
+               FROM [dbo].[__EFMigrationsHistory]
+               WHERE [MigrationId] = N'20261107114044_AddIdentitySecurity'
+           )
+        BEGIN
+            INSERT INTO [dbo].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+            VALUES (N'20261107114044_AddIdentitySecurity', N'10.0.14');
+        END
+        """);
+
     await dbContext.Database.MigrateAsync();
     await DbSeeder.SeedAllAsync(scope.ServiceProvider);
 }

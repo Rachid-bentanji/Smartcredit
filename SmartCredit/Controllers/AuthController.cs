@@ -85,7 +85,9 @@ namespace SmartCredit.Controllers
             return Ok(new
             {
                 Token = new JwtSecurityTokenHandler().WriteToken(token),
-                Role = roles.FirstOrDefault()
+                Role = roles.FirstOrDefault(),
+                FullName = user.FullName,
+                Email = user.Email
             });
         }
     }
